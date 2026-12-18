@@ -5,7 +5,8 @@ library(RcppArmadillo)
 sourceCpp("ApplicationI/utilities.cpp")
 library(MicrobiomeStat)
 alpha <- 0.2
-dir.create("ApplicationI/results", recursive = TRUE, showWarnings = FALSE)
+result_dir <- "ApplicationI/results/cdi_vs_h"
+dir.create(result_dir, recursive = TRUE, showWarnings = FALSE)
 otu_file <- "ApplicationI/datasets/cdi_schubert_results/RDP/cdi_schubert.otu_table.100.denovo.rdp_assigned"
 meta_file <- "ApplicationI/datasets/cdi_schubert_results/cdi_schubert.metadata.txt"
 
@@ -20,6 +21,15 @@ index_row <- which(meta$sample_id %in% colnames(otu) == TRUE)
 meta <- meta[index_row, ]
 idx <- match(colnames(otu), meta$sample_id)
 meta <- meta[idx, ]
+
+# Restrict the matched cohort before applying the OTU prevalence filter.
+keep <- meta$DiseaseState %in% c("CDI", "H")
+otu <- otu[, keep, drop = FALSE]
+meta <- meta[keep, , drop = FALSE]
+stopifnot(identical(colnames(otu), meta$sample_id), !anyDuplicated(meta$sample_id),
+          all(c("CDI", "H") %in% meta$DiseaseState))
+print(table(meta$DiseaseState))
+
 # Parse taxonomic information from OTU identifiers to get phylum for each OTU
 tax_split <- strsplit(rownames(otu), ";")
 phylum_vec <- sapply(tax_split, function(x) {                      # extract the phylum component
@@ -44,19 +54,19 @@ formula <- "~u"
 Y <- otu_counts
 rownames(Y) <- paste0("taxa", 1:ntaxon)
 colnames(Y) <- paste0("sample", 1:nsample)
-Z <- as.factor(ifelse(meta$DiseaseState == "nonCDI", 0, 1))
+Z <- as.factor(ifelse(meta$DiseaseState == "CDI", 1, 0))
 Z <- as.data.frame(Z)
 colnames(Z) <- "u"
 options(warn = -1)
 res <- linda(feature.dat = Y, meta.dat = Z, formula = formula)
 pval_vec <- res$output$u1$pvalue
 options(warn = 0)
+stopifnot(identical(rownames(res$output$u1), rownames(Y)))
 
 #### run BC method
 ## joint BC
 res_joint <- bc_fun_cpp(p_value = pval_vec, alpha = alpha)
 index_joint <- res_joint$index_select + 1L
-table(phylum_vector[index_joint])
 
 ## average eBH
 eval_ave <- numeric(ntaxon)
@@ -67,7 +77,6 @@ for (iter_group in seq_len(n_group)) {
   eval_ave[index_tmp] <- res_tmp$evalue
 }
 index_ave <- ebh_fun_cpp(eval_ave, alpha = alpha) + 1L
-table(phylum_vector[index_ave])
 
 ## weighted eBH
 eval_weight <- numeric(ntaxon)
@@ -78,8 +87,7 @@ for (iter_group in seq_len(n_group)) {
   res_tmp <- bc_fun_cpp(p_value = p_tmp, alpha = alpha)
   eval_weight[index_tmp] <- ntaxon / (n_group * n_tmp) * res_tmp$evalue
 }
-index_weight <- ebh_fun_cpp(eval_weight, alpha = alpha) + 1L
-table(phylum_vector[index_weight])
+index_fixed <- ebh_fun_cpp(eval_weight, alpha = alpha) + 1L
 
 ## adaptive eBH
 pvalue_list <- split(pval_vec, phylum_vector)
@@ -90,4 +98,20 @@ res_weight <- ebh_apa_cpp(
 )
 index_tmp <- res_weight$index_select + 1L
 index_weight <- unlist(index_list)[index_tmp]
-table(phylum_vector[index_weight])
+
+# Retain original OTU identifiers and explicit zero counts for each method.
+selected <- list(BC_Com = index_joint, eBH_1 = index_ave,
+                 eBH_2 = index_fixed, eBH_Ada = index_weight)
+otu_results <- data.frame(otu = rownames(otu_counts), phylum = phylum_vector,
+                          p_value = pval_vec)
+count_by_phylum <- function(idx) {
+  tabulate(match(phylum_vector[idx], phylum_use), nbins = n_group)
+}
+rejection_summary <- data.frame(phylum = phylum_use, n_otu = count_by_phylum(seq_len(ntaxon)))
+for (method in names(selected)) {
+  otu_results[[method]] <- seq_len(ntaxon) %in% selected[[method]]
+  rejection_summary[[method]] <- count_by_phylum(selected[[method]])
+}
+print(rejection_summary)
+write.csv(rejection_summary, file.path(result_dir, "rejections.csv"), row.names = FALSE)
+write.csv(otu_results, file.path(result_dir, "otu_results.csv"), row.names = FALSE)

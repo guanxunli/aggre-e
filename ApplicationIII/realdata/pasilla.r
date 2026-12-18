@@ -55,7 +55,7 @@ n_alpha <- length(alpha_vec)
 n_method <- 5
 source("ApplicationIII/realdata/utility.R")
 
-set.seed(2011)
+set.seed(2029)
 outres <- list()
 for (iter_alpha in seq_len(n_alpha)) {
   print(iter_alpha)
@@ -64,4 +64,5 @@ for (iter_alpha in seq_len(n_alpha)) {
 }
 res_mat <- matrix(unlist(outres), nrow = n_method, ncol = n_alpha)
 print(res_mat)
-saveRDS(res_mat, paste0("ApplicationIII/realdata/results/pasilla_res.rds"))
+dir.create("ApplicationIII/results/realdata", recursive = TRUE, showWarnings = FALSE)
+saveRDS(res_mat, paste0("ApplicationIII/results/realdata/pasilla_res.rds"))

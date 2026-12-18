@@ -2,7 +2,7 @@
 library(Rcpp)
 library(RcppArmadillo)
 sourceCpp("ApplicationII/utilities.cpp")
-n_simu <- 100
+n_simu <- 500
 alpha <- alpha_ebh <- 0.05
 alpha_bh <- alpha_ebh / 2
 alpha_bha <- alpha_ebh / (1 + alpha_ebh)

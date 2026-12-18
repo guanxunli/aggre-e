@@ -30,7 +30,8 @@ pvals <- apply(otu.tab, 1, function(x) wilcox.test(x ~ sex)$p.value)
 x <- log(rowSums(otu.tab))
 # x <- log(rowSums(otu.tab != 0))
 mwas <- data.frame(pvalue = pvals, covariate = x)
-saveRDS(mwas, "ApplicationIII/realdata/datasets/mwas.p.value.rds")
+dir.create("ApplicationIII/results/realdata", recursive = TRUE, showWarnings = FALSE)
+saveRDS(mwas, "ApplicationIII/results/realdata/mwas.p.value.rds")
 
 pvalue_vec <- pvals
 x_covariate <- x
@@ -43,4 +44,4 @@ for (iter_alpha in seq_len(n_alpha)) {
 }
 res_mat <- matrix(unlist(outres), nrow = n_method, ncol = n_alpha)
 print(res_mat)
-saveRDS(res_mat, paste0("ApplicationIII/realdata/results/mwas_res.rds"))
+saveRDS(res_mat, paste0("ApplicationIII/results/realdata/mwas_res.rds"))

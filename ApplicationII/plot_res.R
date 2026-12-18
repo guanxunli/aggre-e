@@ -53,7 +53,6 @@ extract_legend <- function(my_ggp) {
   step3 <- step1$grobs[[step2]]
   return(step3)
 }
-shared_legend <- extract_legend(p_legend)
 
 ######################## second figure ########################
 ratio <- 0.5
@@ -94,6 +93,7 @@ pfdr2 <- ggplot(data = df_plot2, aes(x = signa, y = fdr, color = method)) +
 
 ## save plots
 pdf("ApplicationII/results/normal.pdf", width = 10, height = 6)
+shared_legend <- extract_legend(p_legend)
 print(grid.arrange(arrangeGrob(pfdr1, pfdr2, ppower1, ppower2, nrow = 2),
   shared_legend,
   nrow = 2, heights = c(10, 2)

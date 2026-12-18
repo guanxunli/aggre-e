@@ -1,7 +1,7 @@
 set.seed(1)
 library(ggplot2)
 library(gridExtra)
-n_simu <- 100
+n_simu <- 200
 a0_vec <- c(3.5, 2.5, 1.5)
 a1_vec <- c(1.5, 2, 2.5)
 signa_sten_vec <- seq(1.9, 3.4, by = 0.15)
@@ -10,7 +10,7 @@ method_vec <- c(
   "BH", "IHW", "adaPT", "SABHA", "eBH_FBC"
 )
 n_method <- length(method_vec)
-dir.create("ApplicationIII/simu3/results/figures", recursive = TRUE, showWarnings = FALSE)
+dir.create("ApplicationIII/results/simu3/figures", recursive = TRUE, showWarnings = FALSE)
 
 ######################## plot one figures ########################
 df_plot_all <- NULL
@@ -24,7 +24,7 @@ for (a0 in a0_vec) {
     for (iter_sign in seq_len(n_signa)) {
       signa_stre <- signa_sten_vec[iter_sign]
       res_tmp <- readRDS(paste0(
-        "ApplicationIII/simu3/results/a0", a0, "a1", a1,
+        "ApplicationIII/results/simu3/a0", a0, "a1", a1,
         "sign", signa_stre, ".rds"
       ))
       res_mat[iter_sign, ] <- colMeans(res_tmp)
@@ -73,7 +73,7 @@ ppower <- ggplot(data = df_plot_all, aes(x = signa, y = power, color = method)) 
   theme(legend.position = "right") +
   facet_grid(signal_den ~ inform, scales = "free_y")
 ## save plots
-pdf(paste0("ApplicationIII/simu3/results/figures/power.pdf"), width = 15, height = 10)
+pdf(paste0("ApplicationIII/results/simu3/figures/power.pdf"), width = 15, height = 10)
 print(ppower)
 dev.off()
 
@@ -88,7 +88,7 @@ ppower_var <- ggplot(data = df_plot_all, aes(x = signa, y = power_var, color = m
   theme(legend.position = "right") +
   facet_grid(signal_den ~ inform, scales = "free_y")
 ## save plots
-pdf(paste0("ApplicationIII/simu3/results/figures/power_var.pdf"), width = 15, height = 10)
+pdf(paste0("ApplicationIII/results/simu3/figures/power_var.pdf"), width = 15, height = 10)
 print(ppower_var)
 dev.off()
 
@@ -105,7 +105,7 @@ pfdr <- ggplot(data = df_plot_all, aes(x = signa, y = fdr, color = method)) +
   theme(legend.position = "right") +
   facet_grid(signal_den ~ inform, scales = "free_y")
 ## save plots
-pdf(paste0("ApplicationIII/simu3/results/figures/fdr.pdf"), width = 15, height = 10)
+pdf(paste0("ApplicationIII/results/simu3/figures/fdr.pdf"), width = 15, height = 10)
 print(pfdr)
 dev.off()
 
@@ -115,11 +115,11 @@ pfdr_var <- ggplot(data = df_plot_all, aes(x = signa, y = fdr_var, color = metho
   geom_point(size = 0.5) +
   xlab("Signal strength") +
   ylab("Variance of FDP") +
-  scale_y_continuous(limits = c(0, 0.0025)) +
+  scale_y_continuous(limits = c(0, NA), labels = scales::label_number()) +
   theme_bw(base_size = 22) +
   theme(legend.position = "right") +
   facet_grid(signal_den ~ inform, scales = "free_y")
 ## save plots
-pdf(paste0("ApplicationIII/simu3/results/figures/fdr_var.pdf"), width = 15, height = 10)
+pdf(paste0("ApplicationIII/results/simu3/figures/fdr_var.pdf"), width = 15, height = 10)
 print(pfdr_var)
 dev.off()

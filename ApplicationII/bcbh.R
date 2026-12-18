@@ -6,7 +6,7 @@ n_cores <- 10
 alpha <- alpha_ebh <- 0.05
 alpha_bh <- alpha_ebh / 2
 alpha_bha <- alpha_ebh / (1 + alpha_ebh)
-n_simu <- 100 # Total repetitions per signal strength.
+n_simu <- 200 # Total repetitions per signal strength.
 seed <- 2026092301
 n <- 1000
 ratio <- 0.5

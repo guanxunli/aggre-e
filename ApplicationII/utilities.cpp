@@ -329,12 +329,6 @@ Rcpp::List fastbhbc_ada(const arma::vec &p_value, double alpha_bh = 0.05,
   double ave_wbc = (double)n_num / n;
 
   //// calculate weight
-  // Masking values used by the BC component.
-  arma::vec tilde_p = arma::zeros(n);
-  for (int iter_n = 0; iter_n < n; iter_n++)
-  {
-    tilde_p(iter_n) = std::min(p_value(iter_n), 1.0 - p_value(iter_n));
-  }
   // calculate threshold BH
   arma::vec tau_bh_weight(n);
   arma::vec tildep_tmp;
@@ -348,22 +342,23 @@ Rcpp::List fastbhbc_ada(const arma::vec &p_value, double alpha_bh = 0.05,
     tau_bh_weight(iter_i) = bhres_tmp["tau_thres"];
   }
   double tau_bh_max = arma::max(tau_bh_weight);
-  // calculate threshold BC
-  arma::vec tau_bc_weight(n);
-  Rcpp::List bcres_tmp;
-  for (int iter_j = 0; iter_j < n; iter_j++)
-  {
-    tildep_tmp = p_value;
-    tildep_tmp(iter_j) = tilde_p(iter_j);
-    bcres_tmp = bc_fun_cpp(tildep_tmp, alpha_bh);
-    tau_bc_weight(iter_j) = bcres_tmp["tau_thres"];
-  }
 
   // weight for BH
   int n_bh = index_bh.size();
   arma::vec w_bh = arma::zeros(n);
   if (n_bh > 0)
   {
+    // Only BH rejections need the shared masked BC thresholds.
+    arma::vec tau_bc_weight(n);
+    Rcpp::List bcres_tmp;
+    for (int iter_j = 0; iter_j < n; iter_j++)
+    {
+      tildep_tmp = p_value;
+      tildep_tmp(iter_j) = std::min(p_value(iter_j), 1.0 - p_value(iter_j));
+      bcres_tmp = bc_fun_cpp(tildep_tmp, alpha_bh);
+      tau_bc_weight(iter_j) = bcres_tmp["tau_thres"];
+    }
+
     double ave_wbh_tmp;
     double w_bh_tmp;
     arma::vec tau_bc_weight_tmp = arma::zeros(n);

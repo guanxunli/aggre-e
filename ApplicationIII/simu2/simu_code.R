@@ -22,7 +22,7 @@ clusterEvalQ(cl, {
   source("ApplicationIII/utility_sabha.R")
   NULL
 })
-dir.create("ApplicationIII/simu2/results", recursive = TRUE, showWarnings = FALSE)
+dir.create("ApplicationIII/results/simu2", recursive = TRUE, showWarnings = FALSE)
 for (a0 in a0_vec) {
   for (a1 in a1_vec) {
     for (signa_sten in signa_sten_vec) {
@@ -138,7 +138,7 @@ for (a0 in a0_vec) {
       }
       res_mat <- matrix(unlist(out_res), nrow = n_simu, byrow = TRUE)
       saveRDS(res_mat, paste0(
-        "ApplicationIII/simu2/results/a0", a0, "a1", a1, "sign", signa_sten, ".rds"
+        "ApplicationIII/results/simu2/a0", a0, "a1", a1, "sign", signa_sten, ".rds"
       ))
       print(round(colMeans(res_mat), 4))
     }

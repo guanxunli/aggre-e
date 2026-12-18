@@ -71,4 +71,5 @@ for (iter_alpha in seq_len(n_alpha)) {
 res_mat <- matrix(unlist(outres), nrow = n_method, ncol = n_alpha)
 print(res_mat)
 
-saveRDS(res_mat, paste0("ApplicationIII/realdata/results/hammer_res.rds"))
+dir.create("ApplicationIII/results/realdata", recursive = TRUE, showWarnings = FALSE)
+saveRDS(res_mat, paste0("ApplicationIII/results/realdata/hammer_res.rds"))
